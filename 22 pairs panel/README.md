@@ -15,11 +15,11 @@ Curated character pairings and monthly 2v2 lineup win rates, with a companion us
 
 ## Installation and automatic updates
 
-Current version: **1.0.8**. Keep the original 打小抄 enabled; enable only one copy of this companion.
+Current version: **1.0.9**. Keep the original 打小抄 enabled; enable only one copy of this companion.
 
 1. Open the [raw userscript](https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/scripts/sgs22-lineup-pairs-panel.user.js) and accept Tampermonkey's Install/Update prompt. If your existing copy still checks the previous repository or script path, open this link once to migrate it.
 2. If the raw link shows text, use Tampermonkey Dashboard → Utilities → Install from URL, paste the raw link, and install. Alternatively replace the code of the existing companion with the raw file contents and save.
-3. Verify the installed version is 1.0.8. In the script's Settings, enable update checks and ensure custom update/download URL overrides are not pointing to an old file. The update and download URLs should both be the raw userscript link above.
+3. Verify the installed version is 1.0.9. In the script's Settings, enable update checks and ensure custom update/download URL overrides are not pointing to an old file. The update and download URLs should both be the raw userscript link above.
 4. Use Tampermonkey's Check for updates command to check manually. Automatic checks follow the update interval configured in Tampermonkey; future releases must increase `@version`.
 5. Reload the game page after updating.
 
@@ -29,7 +29,7 @@ The `@name` and `@namespace` remain unchanged to preserve script identity. If in
 
 The panel fetches [lineup-pairs-winrates-latest.json](https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/lineup-pairs-winrates-latest.json). It starts loading data when the panel becomes available and keeps it in memory for the page session; reload the game page to load a new publication. Monthly data updates do not require a script version bump.
 
-The panel also loads [lineup-pairs.json](lineup-pairs.json) for sugar labels. Pairs match in either order, with exact character names and version prefixes preserved. Matching rows appear in green and come before all unlisted pairs. They are ranked by 经典配阵 > 零糖 > 三分糖 > 五分糖 > 七分糖 > 全糖, then by descending win rate within each level. For multiple labels, the highest-ranked label determines placement. Missing win rates sort last within the same level. Remaining unlisted pairs are ranked by descending win rate. Labels from repeated records are merged and deduplicated, in this order: 经典配阵 / 零糖 / 三分糖 / 五分糖 / 七分糖 / 全糖. A matching pair without published win-rate statistics still appears, marked 暂无胜率. Win-rate lookup remains seat- and side-specific. If sugar data fails to load, win rates remain usable and the panel reports the failure and retries.
+The panel also loads [lineup-pairs.json](lineup-pairs.json) for sugar labels. Pairs match in either order, with exact character names and version prefixes preserved. The panel shows only pairs with at least 50 games in the matching side and seat order. All visible pairs are sorted by descending win rate. Sugar pairs appear in green with their labels. Labels from repeated records are merged and deduplicated in this display order: 经典配阵 / 零糖 / 三分糖 / 五分糖 / 七分糖 / 全糖. Win-rate lookup remains seat- and side-specific. If sugar data fails to load, win rates remain usable and the panel reports the failure and retries.
 
 
 ## Panel resource status
