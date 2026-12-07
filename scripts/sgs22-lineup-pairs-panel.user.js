@@ -1,10 +1,10 @@
 // ==UserScript==
 // @name         三国杀打小抄 · 2v2组阵面板
 // @namespace    urn:sgs22:zhen-companion
-// @version      1.0.7
-// @updateURL    https://raw.githubusercontent.com/pozzoyy/sgs22_winning_rate_information/main/scripts/sgs22-lineup-pairs-panel.user.js
-// @downloadURL  https://raw.githubusercontent.com/pozzoyy/sgs22_winning_rate_information/main/scripts/sgs22-lineup-pairs-panel.user.js
-// @homepageURL  https://github.com/pozzoyy/sgs22_winning_rate_information
+// @version      1.0.8
+// @updateURL    https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/scripts/sgs22-lineup-pairs-panel.user.js
+// @downloadURL  https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/scripts/sgs22-lineup-pairs-panel.user.js
+// @homepageURL  https://github.com/pozzoyy/sgs-plugins
 // @description  配合原版打小抄，按座位显示选将候选、组阵胜率与糖度标签。
 // @icon         https://i0.hdslb.com/bfs/new_dyn/17ec41a0ca79633b77399065ab80da3f2138912.png
 // @match        https://game.4399iw2.com/yxxsgs/*
@@ -23,8 +23,8 @@
 (() => {
     'use strict';
 
-    const ratesURL = 'https://raw.githubusercontent.com/pozzoyy/sgs22_winning_rate_information/main/lineup-pairs-winrates-latest.json';
-    const sugarURL = 'https://raw.githubusercontent.com/pozzoyy/sgs22_winning_rate_information/main/lineup-pairs.json';
+    const ratesURL = 'https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/lineup-pairs-winrates-latest.json';
+    const sugarURL = 'https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/lineup-pairs.json';
     const sugarLabels = ['经典配阵', '零糖', '三分糖', '五分糖', '七分糖', '全糖'];
     const pairKey = (a, b) => JSON.stringify([a, b].sort());
     function indexSugar(data) {

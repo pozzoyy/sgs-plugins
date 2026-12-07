@@ -6,7 +6,7 @@
 - Keep `lineup-pairs-winrates-latest.json` as an exact, byte-for-byte copy of the newest published monthly dataset.
 - Currently, latest is November 2026: `lineup-pairs-winrates-2026-11.json` (66,470 entries).
 - The maintained 组阵 companion userscript must load this stable raw URL:
-  https://raw.githubusercontent.com/pozzoyy/sgs22_winning_rate_information/main/lineup-pairs-winrates-latest.json
+  https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/lineup-pairs-winrates-latest.json
 - Preserve existing monthly archives when publishing a newer month.
 
 ## JSON structure
