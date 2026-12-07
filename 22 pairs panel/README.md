@@ -15,17 +15,17 @@ Curated character pairings and monthly 2v2 lineup win rates, with a companion us
 
 ## Installation and automatic updates
 
-Current version: **1.0.11**. Keep the original 打小抄 enabled; enable only one copy of this companion.
+Current version: **1.0.12**. Keep the original 打小抄 enabled; enable only one copy of this companion.
 
 1. Open the [raw userscript](https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/scripts/sgs22-lineup-pairs-panel.user.js) and accept Tampermonkey's Install/Update prompt. If your existing copy still checks the previous repository or script path, open this link once to migrate it.
 2. If the raw link shows text, use Tampermonkey Dashboard → Utilities → Install from URL, paste the raw link, and install. Alternatively replace the code of the existing companion with the raw file contents and save.
-3. Verify the installed version is 1.0.11. In the script's Settings, enable update checks and ensure custom update/download URL overrides are not pointing to an old file. The update and download URLs should both be the raw userscript link above.
+3. Verify the installed version is 1.0.12. In the script's Settings, enable update checks and ensure custom update/download URL overrides are not pointing to an old file. The update and download URLs should both be the raw userscript link above.
 4. Use Tampermonkey's Check for updates command to check manually. Automatic checks follow the update interval configured in Tampermonkey; future releases must increase `@version`.
 5. Reload the game page after updating.
 
 The `@name` and `@namespace` remain unchanged to preserve script identity. If installation creates a second copy, disable/remove the older companion to avoid running both.
 
-In classic 打小抄, a normal click on 检测更新 also checks this companion. The 组阵 panel shows the result and links to the Tampermonkey installer when a newer version is available.
+Click 更新 in the 一将成名 footer or 检测更新 in classic 打小抄 to check this companion as well. The 组阵 panel shows the result and links to the Tampermonkey installer when a newer version is available.
 
 ## Data URL
 

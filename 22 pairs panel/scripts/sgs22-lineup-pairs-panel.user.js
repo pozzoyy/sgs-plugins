@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         三国杀打小抄 · 2v2组阵面板
 // @namespace    urn:sgs22:zhen-companion
-// @version      1.0.11
+// @version      1.0.12
 // @updateURL    https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/scripts/sgs22-lineup-pairs-panel.user.js
 // @downloadURL  https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/scripts/sgs22-lineup-pairs-panel.user.js
 // @homepageURL  https://github.com/pozzoyy/sgs-plugins
@@ -23,7 +23,7 @@
 (() => {
     'use strict';
 
-    const scriptVersion = '1.0.11';
+    const scriptVersion = '1.0.12';
     const updateURL = 'https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/scripts/sgs22-lineup-pairs-panel.user.js';
     const ratesURL = 'https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/lineup-pairs-winrates-latest.json';
     const sugarURL = 'https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/lineup-pairs.json';
@@ -62,7 +62,8 @@
     let roster = [], mode = 0, rates, names, sugar, panel, header;
     let dataStatus = '', loading = false, retryAt = 0, lastText;
     let busList, logList;
-    let updateStatus, checkingUpdate = false;
+    let updateStatus = '组阵版本：' + scriptVersion;
+    let checkingUpdate = false;
 
     function reset() {
         offers.clear();
@@ -263,20 +264,31 @@
         }
     }
 
-    function listenForClassicUpdate() {
-        // Classic 打小抄 uses this button for manual updates and an 800 ms long press for its auto-update toggle.
-        const selector = 'button#glqbx1ffamie';
+    function listenForXiaochaoUpdate() {
+        const classicSelector = 'button#glqbx1ffamie';
         let pressedButton, pressedAt;
         document.addEventListener('pointerdown', event => {
-            pressedButton = event.target?.closest?.(selector);
+            pressedButton = event.target?.closest?.(classicSelector);
             pressedAt = event.timeStamp;
         }, true);
         document.addEventListener('click', event => {
-            const button = event.target?.closest?.(selector);
-            if (!button || button.disabled) return;
-            const longPress = event.detail > 0 && button === pressedButton && event.timeStamp - pressedAt >= 800;
-            pressedButton = undefined;
-            if (!longPress) void checkPanelUpdate();
+            const classic = event.target?.closest?.(classicSelector);
+            if (classic) {
+                const longPress = event.detail > 0 && classic === pressedButton &&
+                    event.timeStamp - pressedAt >= 800;
+                pressedButton = undefined;
+                if (!classic.disabled && !longPress) void checkPanelUpdate();
+                return;
+            }
+
+            // 一将成名 renders its update control in the footer alongside the replay control.
+            const action = event.composedPath().find(element =>
+                element.matches?.('button, a, [role="button"], .profile-action') &&
+                element.closest('#createIframe') &&
+                element.textContent.trim() === '更新');
+            if (action && !action.disabled && action.getAttribute('aria-disabled') !== 'true') {
+                void checkPanelUpdate();
+            }
         }, true);
     }
 
@@ -354,7 +366,7 @@
         void loadData();
         const result = describe();
         const lines = [...resourceLines(), ...(Array.isArray(result) ? result : [result])];
-        if (updateStatus) lines.unshift(updateStatus);
+        lines.unshift(updateStatus);
         const text = JSON.stringify(lines);
         if (text !== lastText) {
             const fragment = document.createDocumentFragment();
@@ -379,7 +391,7 @@
             lastText = text;
         }
     }
-    listenForClassicUpdate();
+    listenForXiaochaoUpdate();
     tick();
     setInterval(tick, 350);
 })();
