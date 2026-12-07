@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         三国杀打小抄 · 2v2组阵面板
 // @namespace    urn:sgs22:zhen-companion
-// @version      1.0.9
+// @version      1.0.10
 // @updateURL    https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/scripts/sgs22-lineup-pairs-panel.user.js
 // @downloadURL  https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/scripts/sgs22-lineup-pairs-panel.user.js
 // @homepageURL  https://github.com/pozzoyy/sgs-plugins
@@ -161,7 +161,7 @@
     function resourceLines() {
         return Object.values(resourceStatus).map(item =>
             item.label + '：' + item.state +
-            (item.state === '已读取' ? '，' + item.count + ' 条' +
+            (item.state === '已读取' ? (item.name ? '（' + item.name + '）' : '') + '，' + item.count + ' 条' +
                 (item.unique == null ? '' : '（' + item.unique + ' 组不重复配阵）') : ''));
     }
     async function readResource(key, url, parse) {
@@ -173,6 +173,7 @@
             const response = await fetch(url, {signal: controller.signal});
             if (!response.ok) throw Error('HTTP ' + response.status);
             const parsed = parse(await response.json());
+            status.name = parsed.name;
             status.count = parsed.count;
             status.unique = parsed.unique;
             status.state = '已读取';
@@ -186,17 +187,29 @@
             clearTimeout(timer);
         }
     }
+    function datasetName(data) {
+        const name = data?.['数据名称'];
+        if (name === undefined) return undefined;
+        if (typeof name !== 'string' || !name.trim()) throw Error('Invalid dataset name');
+        return name.trim();
+    }
+
     function parseRates(data) {
         if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Invalid rates');
-        const entries = Object.entries(data);
-        if (entries.some(([key, value]) => !/^(先手|后手)\|[^|]+\|[^|]+$/.test(key) ||
-            !Array.isArray(value) || value.length !== 3 ||
-            value.some(number => !Number.isFinite(number)))) throw Error('Invalid rate record');
-        return {value: data, count: entries.length};
+        const wrapped = Object.hasOwn(data, '配阵胜率');
+        const name = datasetName(data);
+        if (wrapped && !name) throw Error('Missing dataset name');
+        const value = wrapped ? data['配阵胜率'] : data;
+        if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Invalid rate records');
+        const entries = Object.entries(value);
+        if (entries.some(([key, stats]) => !/^(先手|后手)\|[^|]+\|[^|]+$/.test(key) ||
+            !Array.isArray(stats) || stats.length !== 3 ||
+            stats.some(number => !Number.isFinite(number)))) throw Error('Invalid rate record');
+        return {value, name, count: entries.length};
     }
     function parseSugar(data) {
         const value = indexSugar(data);
-        return {value, count: data.records.length, unique: value.size};
+        return {value, name: datasetName(data), count: data.records.length, unique: value.size};
     }
     async function loadData() {
         if (loading || (rates && names && sugar) || Date.now() < retryAt) return;

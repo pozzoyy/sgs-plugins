@@ -1,11 +1,13 @@
 # SGS lineup pairs (组阵)
 
+The root `数据名称` field is a non-empty display string (currently `糖阵配对整理`). Entries stay in `records`.
+
 ## Files
 - `lineup-pairs.json`: 378 pair records from 377 retained video titles, in source order. 49 titles with one or more names absent from the reference were removed. ID 192 contributes two records.
 - [Reference names.xlsx](https://github.com/pozzoyy/Temp/blob/main/sgs/names.xlsx): all 481 distinct reference names, with numeric IDs; exact spelling and variant prefixes preserved. IDs use Unicode name sorting and are specific to this snapshot.
 
 ## Source and selection
-Reference: `lineup-pairs-winrates-2026-10.json`, October 2026 snapshot. Blob SHA: `c21f4fbcd79e5c4826d6710f54a873176af1fa79`. Names are collected from BOTH name positions of every `先手|name|name` / `后手|name|name` key, deduplicated.
+Reference: `lineup-pairs-winrates-2026-10.json`, October 2026 snapshot. The original flat JSON blob SHA before the format migration was `c21f4fbcd79e5c4826d6710f54a873176af1fa79`. Names are collected from BOTH name positions of every `先手|name|name` / `后手|name|name` key, deduplicated.
 Video input: `bilibili-filtered-titles-years.csv`. Sugar titles: 2023-11-08 through 2026-11-08 inclusive; 经典配阵: all dates in original export. No pair deduplication: repeated videos remain separate records.
 
 ## JSON fields

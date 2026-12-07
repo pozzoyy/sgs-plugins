@@ -11,12 +11,20 @@
 
 ## JSON structure
 
-Use valid UTF-8 JSON. The root must be a single object mapping each pairing key to a three-element numeric array. Do not wrap the object in another property, insert metadata keys, or include comments.
+Use valid UTF-8 JSON. The root object contains two fields:
+
+| Field | Requirement |
+| --- | --- |
+| `数据名称` | A non-empty display string. For monthly data use `YYYY-MM`, matching the archive filename. For another slice use a descriptive name matching its selection criteria. |
+| `配阵胜率` | An object mapping each pairing key to a three-element numeric array. |
 
 ```json
 {
-  "先手|钟毓|刘巴": [0.7157, 11281, 8074],
-  "后手|乐蔡文姬|蒲元": [0.5894, 5901, 3478]
+  "数据名称": "2026-11",
+  "配阵胜率": {
+    "先手|钟毓|刘巴": [0.7157, 11281, 8074],
+    "后手|乐蔡文姬|蒲元": [0.5894, 5901, 3478]
+  }
 }
 ```
 
@@ -66,7 +74,7 @@ Exclude the header row. Check all populated source rows for valid sides, names, 
 ## Publishing a new month
 
 1. Convert and validate the new spreadsheet using the format and minimum-match cutoff above.
-2. Add `lineup-pairs-winrates-YYYY-MM.json` for the new month. Keep earlier monthly files unchanged.
+2. Add `lineup-pairs-winrates-YYYY-MM.json` and set `数据名称` to the same `YYYY-MM`. Keep earlier monthly files unchanged.
 3. Replace the entire contents of `lineup-pairs-winrates-latest.json` with an exact copy of that newest monthly file. It must contain the JSON data itself, not a URL, redirect description, symlink, merged history, or filename.
 4. Update the "Currently, latest" month and entry count in this document.
 5. Publish the monthly file, latest copy, and documentation update together in one commit where possible.
