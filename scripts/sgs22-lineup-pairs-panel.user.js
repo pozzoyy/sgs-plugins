@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         三国杀打小抄 · 2v2组阵面板
 // @namespace    urn:sgs22:zhen-companion
-// @version      1.0.10
+// @version      1.0.11
 // @updateURL    https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/scripts/sgs22-lineup-pairs-panel.user.js
 // @downloadURL  https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/scripts/sgs22-lineup-pairs-panel.user.js
 // @homepageURL  https://github.com/pozzoyy/sgs-plugins
@@ -23,6 +23,8 @@
 (() => {
     'use strict';
 
+    const scriptVersion = '1.0.11';
+    const updateURL = 'https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/scripts/sgs22-lineup-pairs-panel.user.js';
     const ratesURL = 'https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/lineup-pairs-winrates-latest.json';
     const sugarURL = 'https://raw.githubusercontent.com/pozzoyy/sgs-plugins/main/22%20pairs%20panel/lineup-pairs.json';
     const minimumMatches = 50;
@@ -60,6 +62,7 @@
     let roster = [], mode = 0, rates, names, sugar, panel, header;
     let dataStatus = '', loading = false, retryAt = 0, lastText;
     let busList, logList;
+    let updateStatus, checkingUpdate = false;
 
     function reset() {
         offers.clear();
@@ -227,6 +230,56 @@
         loading = false;
     }
 
+    function newerVersion(remote, installed) {
+        const remoteParts = remote.split('.').map(Number);
+        const installedParts = installed.split('.').map(Number);
+        for (let i = 0; i < Math.max(remoteParts.length, installedParts.length); i++) {
+            const delta = (remoteParts[i] ?? 0) - (installedParts[i] ?? 0);
+            if (delta !== 0) return delta > 0;
+        }
+        return false;
+    }
+
+    async function checkPanelUpdate() {
+        if (checkingUpdate) return;
+        checkingUpdate = true;
+        updateStatus = '组阵更新：正在检查';
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 10000);
+        try {
+            const response = await fetch(updateURL, {cache: 'no-store', signal: controller.signal});
+            if (!response.ok) throw Error('HTTP ' + response.status);
+            const metadata = (await response.text()).match(/^\/\/ ==UserScript==\r?\n([\s\S]*?)^\/\/ ==\/UserScript==/m)?.[1];
+            const latest = metadata?.match(/^\/\/\s*@version[^\S\r\n]+(\d+(?:\.\d+)*)[ \t]*\r?$/m)?.[1];
+            if (!latest) throw Error('Invalid userscript metadata');
+            updateStatus = newerVersion(latest, scriptVersion)
+                ? {text: '组阵更新：发现新版 ' + latest + '　', update: true}
+                : '组阵更新：已是最新版（' + scriptVersion + '）';
+        } catch {
+            updateStatus = '组阵更新：检查失败，请稍后重试';
+        } finally {
+            clearTimeout(timer);
+            checkingUpdate = false;
+        }
+    }
+
+    function listenForClassicUpdate() {
+        // Classic 打小抄 uses this button for manual updates and an 800 ms long press for its auto-update toggle.
+        const selector = 'button#glqbx1ffamie';
+        let pressedButton, pressedAt;
+        document.addEventListener('pointerdown', event => {
+            pressedButton = event.target?.closest?.(selector);
+            pressedAt = event.timeStamp;
+        }, true);
+        document.addEventListener('click', event => {
+            const button = event.target?.closest?.(selector);
+            if (!button || button.disabled) return;
+            const longPress = event.detail > 0 && button === pressedButton && event.timeStamp - pressedAt >= 800;
+            pressedButton = undefined;
+            if (!longPress) void checkPanelUpdate();
+        }, true);
+    }
+
     function mount() {
         if (panel?.isConnected && header?.isConnected) return true;
         const host = document.getElementById('createIframe');
@@ -301,6 +354,7 @@
         void loadData();
         const result = describe();
         const lines = [...resourceLines(), ...(Array.isArray(result) ? result : [result])];
+        if (updateStatus) lines.unshift(updateStatus);
         const text = JSON.stringify(lines);
         if (text !== lastText) {
             const fragment = document.createDocumentFragment();
@@ -311,12 +365,21 @@
                     row.style.color = '#22c55e';
                     row.style.fontWeight = '600';
                 }
+                if (line.update) {
+                    const link = document.createElement('a');
+                    link.href = updateURL;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = '安装更新';
+                    row.appendChild(link);
+                }
                 fragment.appendChild(row);
             }
             panel.replaceChildren(fragment);
             lastText = text;
         }
     }
+    listenForClassicUpdate();
     tick();
     setInterval(tick, 350);
 })();
